@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b4e">
+<title>PF TURNO</title>
+<style>
+:root{--navy:#102b4e;--blue:#1d4f82;--gold:#d6a544;--bg:#f3f6fa;--ink:#172638;--muted:#64748b;--line:#e3e9f0;--white:#fff;--green:#16845b;--red:#b64040}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102b4e,#1d4f82);color:white;padding:20px 18px 22px}
+.top{display:flex;align-items:center;gap:12px}.seal{width:46px;height:46px;border:2px solid #d9e7f5;border-radius:50%;display:grid;place-items:center;font-size:23px}
+h1{font-size:21px;margin:0;letter-spacing:.7px}header p{margin:3px 0 0;color:#d4e2f0;font-size:12px}
+.shift{margin-top:18px;display:flex;justify-content:space-between;align-items:end}.shift strong{font-size:24px}.shift span{font-size:12px;color:#d4e2f0}
+main{max-width:900px;margin:auto;padding:16px 14px 90px}
+.userbar{background:white;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:-2px;box-shadow:0 4px 14px #0d2b4d0b}
+.userbar small{display:block;color:var(--muted)}button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#eaf0f6;color:var(--navy)}button.gold{background:var(--gold);color:#2b2416}button.danger{background:#faeaea;color:var(--red)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+nav button{background:white;color:var(--muted);border:1px solid var(--line);padding:10px 4px;font-size:12px}
+nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:18px;margin:8px 0 12px}.sub{color:var(--muted);font-size:13px;margin-top:-7px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 3px 12px #0d2b4d08}
+.card .k{color:var(--muted);font-size:12px}.card .v{font-size:23px;font-weight:750;margin-top:4px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#eaf1f8;color:var(--blue);font-weight:700}
+.ranknum{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#edf2f7;font-weight:800}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d8e0e9;border-radius:10px;font:inherit;background:white;margin:5px 0 12px}
+label{font-size:12px;font-weight:700;color:#42536a}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.chat{background:#f2f6fa;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}.chat b{display:block;color:var(--navy)}
+.notice{background:#fff7e6;border:1px solid #f1dfb6;color:#6e531c;padding:11px;border-radius:10px;font-size:12px;margin:12px 0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:10px;text-align:center;color:var(--muted);font-size:11px}
+@media(min-width:650px){nav{grid-template-columns:repeat(8,1fr)}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="seal">🛡️</div><div><h1>PF TURNO</h1><p>Sistema de Gestão • Polícia Federal RP</p></div></div>
+<div class="shift"><div><span>TURNO OFICIAL</span><br><strong>13:00 – 15:00</strong></div><span id="today"></span></div></header>
+<main>
+<div class="userbar"><div><b id="hello">Bem-vindo ao PF TURNO</b><small id="userrole">Entre ou cadastre seu efetivo</small></div><button class="secondary" onclick="openProfile()">Perfil</button></div>
+<nav id="nav">
+<button class="active" data-tab="inicio">Início</button><button data-tab="ponto">Bate-ponto</button><button data-tab="ranking">Ranking</button><button data-tab="chats">Chats</button><button data-tab="rh">RH</button><button data-tab="efetivo">Efetivo</button><button data-tab="relatorios">Relatórios</button><button data-tab="gestao">Gestão</button>
+</nav>
+<section id="inicio" class="panel active">
+<h2>Painel do turno</h2><p class="sub">Resumo do efetivo e das atividades registradas.</p>
+<div class="grid">
+<div class="card"><div class="k">Policiais cadastrados</div><div class="v" id="countPeople">0</div></div>
+<div class="card"><div class="k">Horas registradas no mês</div><div class="v" id="monthHours">0h</div></div>
+<div class="card"><div class="k">Em serviço agora</div><div class="v" id="onDuty">0</div></div>
+<div class="card"><div class="k">Mensagens de exemplo</div><div class="v">—</div></div>
+</div>
+<div class="card" style="margin-top:12px"><b>Hierarquia oficial</b>
+<div class="row"><span><b>1. Delegado</b><div class="muted">Autoridade máxima</div></span><span class="pill">Comando</span></div>
+<div class="row"><span><b>2. Escrivão 01</b><div class="muted">Segundo nível de autoridade</div></span><span class="pill">Alto comando</span></div>
+<div class="row"><span><b>Escrivão</b><div class="muted">Efetivo</div></span><span class="pill">Cargo</span></div>
+<div class="row"><span><b>Tático</b><div class="muted">Efetivo</div></span><span class="pill">Cargo</span></div>
+<div class="row"><span><b>Agente</b><div class="muted">Efetivo</div></span><span class="pill">Cargo</span></div>
+<div class="row"><span><b>IGM</b><div class="muted">Efetivo</div></span><span class="pill">Cargo</span></div></div>
+<div class="notice">Protótipo demonstrativo: os dados ficam salvos somente neste navegador/aparelho. Para vários policiais usarem juntos, será necessário conectar um banco de dados online e configurar autenticação.</div>
+</section>
+<section id="ponto" class="panel">
+<h2>Bate-ponto</h2><p class="sub">Registre sua entrada e saída. As horas são somadas ao ranking mensal.</p>
+<div class="card"><label>Policial</label><select id="pointPerson"></select><div class="actions"><button onclick="startShift()">Iniciar turno</button><button class="danger" onclick="endShift()">Encerrar turno</button></div><p id="pointStatus" class="muted">Nenhum turno em andamento.</p></div>
+<div class="card" style="margin-top:12px"><b>Meus registros recentes</b><div id="pointHistory"></div></div>
+</section>
+<section id="ranking" class="panel">
+<h2>🏆 Ranking mensal de horas</h2><p class="sub">Classificação individual pelo nome do policial e total de horas registradas.</p>
+<div class="card"><div id="rankingList"></div></div><div class="notice">Os prêmios podem ser definidos pelo Alto Comando. O ranking usa os registros de bate-ponto deste protótipo.</div>
+</section>
+<section id="chats" class="panel">
+<h2>Central de conversas</h2><p class="sub">Salas demonstrativas para comunicação do servidor RP.</p>
+<label>Sala</label><select id="room"><option>Chat geral</option><option>Alto Comando</option><option>Escrivania</option><option>Tático</option><option>Operações</option><option>Avisos oficiais</option></select>
+<div class="notice">Alto Comando: sala destinada somente a Delegado e Escrivão 01. O protótipo esconde o envio para outros cargos, mas a restrição real precisa ser aplicada também no servidor online.</div>
+<div class="card"><div id="messages"></div><label>Mensagem</label><textarea id="messageText" rows="2" placeholder="Escreva uma mensagem..."></textarea><button onclick="sendMessage()">Enviar mensagem</button></div>
+</section>
+<section id="rh" class="panel">
+<h2>Recursos Humanos (RH)</h2><p class="sub">Cadastro, movimentações e acompanhamento do efetivo.</p>
+<div class="card"><b>Cadastrar policial</b><label>Nome completo</label><input id="newName" placeholder="Ex.: Agente Final"><label>Cargo</label><select id="newRole"></select><div class="actions"><button onclick="addPerson()">Cadastrar efetivo</button></div></div>
+<div class="card" style="margin-top:12px"><b>Registro de RH</b><label>Policial</label><select id="rhPerson"></select><label>Tipo de registro</label><select id="rhType"><option>Promoção</option><option>Advertência</option><option>Ausência</option><option>Reconhecimento</option><option>Observação</option></select><label>Descrição</label><textarea id="rhNote" rows="2" placeholder="Descreva o registro"></textarea><button onclick="addRH()">Salvar registro</button><div id="rhHistory"></div></div>
+</section>
+<section id="efetivo" class="panel">
+<h2>Efetivo cadastrado</h2><p class="sub">Lista dos policiais e seus respectivos cargos.</p><div class="card" id="peopleList"></div>
+</section>
+<section id="relatorios" class="panel">
+<h2>Relatórios do RH</h2><p class="sub">Resumo mensal de presença, horas e registros administrativos.</p><div class="card" id="reportContent"></div><button onclick="downloadReport()" style="margin-top:10px">Exportar relatório CSV</button>
+</section>
+<section id="gestao" class="panel">
+<h2>Gestão e autoridade</h2><p class="sub">Delegado e Escrivão 01 ocupam os dois níveis superiores da hierarquia.</p>
+<div class="card"><b>Permissões previstas</b><div class="row">Delegado <span class="pill">Autoridade máxima</span></div><div class="row">Escrivão 01 <span class="pill">Segundo nível</span></div><div class="row">Escrivão, Tático, Agente e IGM <span class="pill">Efetivo</span></div>
+<p class="muted">A autorização definitiva para administrar contas, salas privadas e relatórios deverá ser validada por login seguro no backend. Não use apenas uma seleção de cargo no aparelho como controle de segurança.</p></div>
+</section>
+</main>
+<footer>PF TURNO • Protótipo local para Polícia Federal RP</footer>
+<script>
+const roles=["Delegado","Escrivão 01","Escrivão","Tático","Agente","IGM"];
+const key="pfturno_demo_v1";
+let db=JSON.parse(localStorage.getItem(key)||'{"people":[],"sessions":[],"rh":[],"messages":[]}');
+let current=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(key,JSON.stringify(db));render()}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function monthKey(d=new Date()){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function fmtHours(ms){let m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+"h "+String(m%60).padStart(2,"0")+"min"}
+function person(id){return db.people.find(p=>p.id===id)}
+function init(){
+$("today").textContent=new Date().toLocaleDateString("pt-BR");
+$("newRole").innerHTML=roles.map(r=>`<option>${r}</option>`).join("");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+if(!db.people.length){db.people=[{id:crypto.randomUUID(),name:"Delegado",role:"Delegado"},{id:crypto.randomUUID(),name:"Escrivão 01",role:"Escrivão 01"},{id:crypto.randomUUID(),name:"Agente Final",role:"Agente"}];save()}
+render();
+}
+function openProfile(){let name=prompt("Digite o nome do policial para usar neste protótipo:");if(!name)return;let p=db.people.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!p){alert("Nome não encontrado. Cadastre o policial no RH primeiro.");return}current=p.id;$("hello").textContent=p.name;$("userrole").textContent=p.role;render()}
+function addPerson(){let name=$("newName").value.trim(),role=$("newRole").value;if(!name)return alert("Informe o nome.");if(db.people.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert("Esse nome já está cadastrado.");db.people.push({id:crypto.randomUUID(),name,role});$("newName").value="";save();alert("Policial cadastrado neste aparelho.")}
+function startShift(){let id=$("pointPerson").value;if(!id)return alert("Cadastre um policial primeiro.");if(db.sessions.some(s=>s.personId===id&&!s.end))return alert("Este policial já está em turno.");db.sessions.push({id:crypto.randomUUID(),personId:id,start:new Date().toISOString(),end:null});save();alert("Entrada registrada.")}
+function endShift(){let id=$("pointPerson").value,s=[...db.sessions].reverse().find(x=>x.personId===id&&!x.end);if(!s)return alert("Não há turno aberto para esse policial.");s.end=new Date().toISOString();save();alert("Saída registrada.")}
+function duration(s){return new Date(s.end||Date.now())-new Date(s.start)}
+function totalFor(id,month=monthKey()){return db.sessions.filter(s=>s.personId===id&&s.start.slice(0,7)===month).reduce((a,s)=>a+duration(s),0)}
+function sendMessage(){let room=$("room").value,text=$("messageText").value.trim();if(!text)return;let p=person(current);if(room==="Alto Comando"&&(!p||!["Delegado","Escrivão 01"].includes(p.role)))return alert("Sala restrita ao Delegado e ao Escrivão 01 neste protótipo.");db.messages.push({room,text,by:p?.name||"Visitante",at:new Date().toISOString()});$("messageText").value="";save()}
+function addRH(){let id=$("rhPerson").value;if(!id)return alert("Selecione um policial.");db.rh.push({id:crypto.randomUUID(),personId:id,type:$("rhType").value,note:$("rhNote").value.trim(),at:new Date().toISOString()});$("rhNote").value="";save();alert("Registro de RH salvo.")}
+function render(){
+let opts=db.people.map(p=>`<option value="${p.id}">${esc(p.name)} — ${esc(p.role)}</option>`).join("");["pointPerson","rhPerson"].forEach(id=>$(id).innerHTML=opts);
+$("countPeople").textContent=db.people.length;
+$("monthHours").textContent=fmtHours(db.sessions.filter(s=>s.start.slice(0,7)===monthKey()).reduce((a,s)=>a+duration(s),0)).split(" ")[0];
+$("onDuty").textContent=db.sessions.filter(s=>!s.end).length;
+let open=db.sessions.find(s=>s.personId===$("pointPerson").value&&!s.end);$("pointStatus").textContent=open?"Turno iniciado em "+new Date(open.start).toLocaleString("pt-BR"):"Nenhum turno em andamento.";
+$("pointHistory").innerHTML=db.sessions.slice().reverse().slice(0,8).map(s=>`<div class="row"><span>${esc(person(s.personId)?.name||"Policial removido")}<div class="muted">${new Date(s.start).toLocaleString("pt-BR")}</div></span><b>${fmtHours(duration(s))}</b></div>`).join("")||'<p class="muted">Sem registros ainda.</p>';
+let ranked=db.people.map(p=>({p,ms:totalFor(p.id)})).sort((a,b)=>b.ms-a.ms);
+$("rankingList").innerHTML=ranked.map((x,i)=>`<div class="row"><div style="display:flex;align-items:center;gap:10px"><div class="ranknum">${i+1}</div><span><b>${esc(x.p.name)}</b><div class="muted">${esc(x.p.role)}</div></span></div><b>${fmtHours(x.ms)}</b></div>`).join("")||"Nenhum policial cadastrado.";
+$("peopleList").innerHTML=db.people.map(p=>`<div class="row"><span><b>${esc(p.name)}</b><div class="muted">${esc(p.role)}</div></span><b>${fmtHours(totalFor(p.id))}</b></div>`).join("");
+let room=$("room").value;$("messages").innerHTML=db.messages.filter(m=>m.room===room).slice(-30).map(m=>`<div class="chat"><b>${esc(m.by)} · ${new Date(m.at).toLocaleString("pt-BR")}</b>${esc(m.text)}</div>`).join("")||'<p class="muted">Nenhuma mensagem nesta sala.</p>';
+$("rhHistory").innerHTML=db.rh.slice().reverse().slice(0,12).map(r=>`<div class="row"><span><b>${esc(person(r.personId)?.name||"Policial")}</b><div class="muted">${esc(r.type)} · ${esc(r.note)}</div></span><span class="muted">${new Date(r.at).toLocaleDateString("pt-BR")}</span></div>`).join("");
+$("reportContent").innerHTML=`<div class="row">Policiais cadastrados <b>${db.people.length}</b></div><div class="row">Horas registradas neste mês <b>${fmtHours(db.sessions.filter(s=>s.start.slice(0,7)===monthKey()).reduce((a,s)=>a+duration(s),0))}</b></div><div class="row">Turnos em andamento <b>${db.sessions.filter(s=>!s.end).length}</b></div><div class="row">Registros de RH <b>${db.rh.length}</b></div>`+
+db.people.map(p=>`<div class="row"><span>${esc(p.name)} <span class="muted">(${esc(p.role)})</span></span><b>${fmtHours(totalFor(p.id))}</b></div>`).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function downloadReport(){let rows=[["Nome","Cargo","Horas no mês"],...db.people.map(p=>[p.name,p.role,fmtHours(totalFor(p.id))])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(";")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="relatorio-pf-turno.csv";a.click();URL.revokeObjectURL(a.href)}
+$("room").addEventListener("change",render);$("pointPerson").addEventListener("change",render);init();
+</script>
+</body></html>
